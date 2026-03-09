@@ -1,112 +1,119 @@
 import flet as ft
 
 def main(page: ft.Page):
-    page.title = "Registro de Participantes"
+    page.title = "Examen Final - Registro de Participantes"
     page.padding = 20
 
-    titulo = ft.Text("Registro de Participantes",
-                    size=30, 
-                    weight=ft.FontWeight.BOLD,
-                    text_align=ft.TextAlign.CENTER)
-    
-    nombre=ft.TextField(
-        label="Nombre",
-        hint_text="Ingresa tu nombre"
-        
+    titulo = ft.Text(
+        "Registro de Participantes",
+        size=30,
+        weight=ft.FontWeight.BOLD,
+        text_align=ft.TextAlign.CENTER
     )
-    correo=ft.TextField(
-        label="Correo",
-        hint_text="Ingresa tu correo"
-        
+
+    nombre = ft.TextField(
+        label="Nombre completo"
+    )
+
+    correo = ft.TextField(
+        label="Correo electrónico"
     )
 
     taller = ft.Dropdown(
-        label="Taller de interes",
+        label="Taller de interés",
         options=[
             ft.dropdown.Option("Python para Principiantes"),
             ft.dropdown.Option("Flet Intermedio"),
             ft.dropdown.Option("Análisis de Datos con Pandas")
-        ],
-        value="Python para Principiantes"
+        ]
     )
-    
+
+    texto_pago = ft.Text("Modalidad de pago:")
+
     modalidad_pago = ft.RadioGroup(
+        value="Pago completo",
         content=ft.Row([
             ft.Radio(value="Pago completo", label="Pago completo"),
             ft.Radio(value="Pago por cuotas", label="Pago por cuotas"),
-            
-        ]),
-        value="Pago completo"
+        ])
     )
-    
-    casilla=ft.Checkbox(
-        label="Requiere computadora portatil"
+
+    casilla = ft.Checkbox(
+        label="Requiere computadora portátil",
+        value=False
     )
-    
-    deslizador=ft.Slider(
+
+    nivel_texto = ft.Text("Nivel: 1")
+
+    def cambiar_nivel(e):
+        nivel_texto.value = f"Nivel: {int(deslizador.value)}"
+        page.update()
+
+    deslizador = ft.Slider(
         min=1,
         max=5,
-        divisions=9, 
+        divisions=4,
         value=1,
-        label="{value}"
-    )
-    
-    
-    lista_eventos = ft.ListView(
-        expand=True,
-        spacing=10,
-        height=200
+        on_change=cambiar_nivel
     )
 
     resumen = ft.Text(
-        size=15,
-        color=ft.Colors.RED,
+        "",
+        size=16,
+        color=ft.colors.BLUE_900
     )
-    
-    final = ft.Text("Gracias por tu registro",
-                    size=20, 
-                    weight=ft.FontWeight.BOLD,
-                        color=ft.Colors.BLUE,
-                    text_align=ft.TextAlign.CENTER)
-    
-    
+
     def mostrar_resumen(e):
 
-        texto = f"""
+        requiere = "Sí" if casilla.value else "No"
+
+        resumen.value = f"""
+
+
 Nombre: {nombre.value}
-Correo:{correo.value}
+
+Email: {correo.value}
+
 Taller: {taller.value}
-Modalidad de Pago: {modalidad_pago.value}
-Nivel de Experiencia:{deslizador.value}
+
+Pago: {modalidad_pago.value}
+
+Requiere Portátil: {requiere}
+
+Nivel de Experiencia: {int(deslizador.value)}
+
+--- Gracias por su registro ---
 """
+        page.update()
 
-        resumen.value = texto
-        resumen.color = ft.Colors.RED
-
-        lista_eventos.controls.append(
-            ft.Text(texto)
-        )
-        
     boton = ft.ElevatedButton(
-        "Registrar",
-        on_click=mostrar_resumen,
-        bgcolor=ft.Colors.BLUE,
-        color=ft.Colors.WHITE
+        "Mostrar Ficha del Participante",
+        bgcolor=ft.colors.GREEN_400,
+        on_click=mostrar_resumen
+    )
+
+    boton_centrado = ft.Row(
+        [boton],
+        alignment=ft.MainAxisAlignment.CENTER
     )
 
     page.add(
-        titulo,
-        nombre,
-        correo,
-        modalidad_pago,
-        casilla,
-        deslizador,
-        final,
-        boton,
-        ft.Divider(),
-        resumen,
-        ft.Text("Eventos guardados:"),
-        lista_eventos
+        ft.Column(
+            [
+                titulo,
+                nombre,
+                correo,
+                taller,
+                texto_pago,
+                modalidad_pago,
+                casilla,
+                nivel_texto,
+                deslizador,
+                boton_centrado,
+                resumen
+            ],
+            spacing=15
+        )
     )
 
-ft.run(main)
+ft.app(target=main)
